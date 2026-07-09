@@ -2,7 +2,20 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><%= title %> - Z-Drop <%= panelName %></title>
+<!-- Vercel Speed Insights -->
+<script type="module" defer>
+  (async function() {
+    try {
+      const { injectSpeedInsights } = await import('/@vercel/speed-insights/index.mjs');
+      const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      injectSpeedInsights({ debug: isDev });
+    } catch (error) {
+      if (isDev) console.warn('Speed Insights init failed:', error);
+    }
+  })();
+</script>
 <style>
 * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,'Segoe UI',sans-serif; }
 body { background:#f0f2f5; color:#212121; display:flex; min-height:100vh; }

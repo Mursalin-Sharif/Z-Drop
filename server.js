@@ -42,6 +42,11 @@ async function bootstrap() {
         app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
     });
 
+    // Serve Vercel Speed Insights from node_modules
+    [shopApp, ownerApp, adminApp, sellerApp, apiApp].forEach(app => {
+        app.use('/@vercel/speed-insights', express.static(path.join(__dirname, 'node_modules/@vercel/speed-insights/dist')));
+    });
+
     // ============================================================
     //  🛍️  SHOP (Customer Frontend) — PORT 3000
     // ============================================================
