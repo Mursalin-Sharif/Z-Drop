@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Application Status</title>
+<style>body{font-family:sans-serif;padding:60px 20px;max-width:600px;margin:0 auto;text-align:center;background:#f0f2f5;}
+.box{background:#fff;padding:40px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.1);border-top:4px solid #2ecc71;}
+h1{margin-bottom:14px;color:#2ecc71;}
+.status{padding:12px 24px;border-radius:20px;display:inline-block;font-weight:700;margin:14px 0;}
+.pending{background:#fff3cd;color:#856404;}
+.approved{background:#d4edda;color:#155724;}
+.rejected{background:#f8d7da;color:#721c24;}
+.none{background:#e9ecef;color:#495057;}
+a{color:#2ecc71;text-decoration:none;font-weight:600;}</style></head>
+<body>
+<div class="box">
+<h1>👋 Hi <%= user.name %></h1>
+<% if(!app){ %>
+    <p>You don't have a seller account yet.</p>
+    <div class="status none">NO APPLICATION</div>
+    <p><a href="/apply">📝 Apply to become a seller →</a></p>
+<% } else if(app.status==='pending'){ %>
+    <p>Your seller application is being reviewed.</p>
+    <div class="status pending">⏳ PENDING REVIEW</div>
+    <p style="color:#757575;font-size:13px;">Submitted: <%= new Date(app.createdAt).toLocaleDateString() %></p>
+    <p style="margin-top:14px;">Owner/Admin will approve soon.</p>
+<% } else if(app.status==='approved'){ %>
+    <p>🎉 You're already a seller!</p>
+    <div class="status approved">✅ APPROVED</div>
+    <p><a href="/login">Login to seller panel →</a></p>
+<% } else if(app.status==='rejected'){ %>
+    <div class="status rejected">❌ REJECTED</div>
+    <p><b>Reason:</b> <%= app.rejectionReason %></p>
+    <p style="margin-top:16px;"><a href="/apply">Apply again →</a></p>
+<% } %>
+<p style="margin-top:30px;"><a href="/">← Home</a></p>
+</div></body></html>

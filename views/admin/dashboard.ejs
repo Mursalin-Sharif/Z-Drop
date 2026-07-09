@@ -1,0 +1,29 @@
+<%- include('../shared/_layout', {
+    title: 'Admin Dashboard', panelName: 'Admin Panel', panelColor: '#f57224',
+    sidebar: include('_sidebar', { active: 'dashboard' }),
+    body: `
+    <div class="locked-notice">🛡️ <b>Admin scope:</b> You can only manage Users, Sellers, Applications, and Categories. Products and Orders are NOT in your control.</div>
+    <div class="stats-grid">
+        <div class="stat-card"><div class="label">Total Customers</div><div class="value">${stats.totalUsers}</div></div>
+        <div class="stat-card" style="border-left-color:#2ecc71"><div class="label">Active Sellers</div><div class="value">${stats.totalSellers}</div></div>
+        <div class="stat-card" style="border-left-color:#f39c12"><div class="label">Pending Applications</div><div class="value">${stats.pendingSellerApplications}</div><div class="sub"><a href="/applications">Review →</a></div></div>
+        <div class="stat-card" style="border-left-color:#4a90e2"><div class="label">You Are</div><div class="value" style="font-size:16px;padding-top:6px">${panelUser.role.toUpperCase()}</div></div>
+    </div>
+    <div class="card">
+        <div class="section-head"><h3>📝 Pending Seller Applications</h3><a href="/applications" class="btn btn-outline btn-sm">View All →</a></div>
+        <table>
+            <thead><tr><th>Shop</th><th>Applicant</th><th>Email</th><th>Applied</th><th>Action</th></tr></thead>
+            <tbody>
+                ${stats.recentApplications.map(a => `
+                    <tr>
+                        <td><b>${a.shopName}</b></td>
+                        <td>${a.user?.name || '-'}</td>
+                        <td>${a.user?.email || '-'}</td>
+                        <td style="font-size:11px">${new Date(a.createdAt).toLocaleDateString()}</td>
+                        <td><a href="/applications" class="btn btn-primary btn-sm">Review</a></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="5" style="text-align:center;color:#9e9e9e">No pending applications 🎉</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+`}) %>

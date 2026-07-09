@@ -1,0 +1,39 @@
+<%- include('../shared/_layout', {
+    title: 'My Shop', panelName: 'Seller Panel', panelColor: '#2ecc71',
+    sidebar: include('_sidebar', { active: 'shop' }),
+    body: `
+    <div class="card" style="background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;">
+        <div style="display:flex;gap:20px;align-items:center;">
+            <div style="width:80px;height:80px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:#2ecc71;font-weight:700;">
+                ${(panelUser.sellerProfile?.shopName || panelUser.name).charAt(0).toUpperCase()}
+            </div>
+            <div>
+                <h2 style="font-size:24px;">${panelUser.sellerProfile?.shopName || 'My Shop'}</h2>
+                <p style="opacity:0.9;">${panelUser.sellerProfile?.description || 'No description yet'}</p>
+                <p style="opacity:0.8;font-size:12px;margin-top:6px;">Approved: ${panelUser.sellerProfile?.approvedAt ? new Date(panelUser.sellerProfile.approvedAt).toLocaleDateString() : 'N/A'}</p>
+            </div>
+        </div>
+    </div>
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card" style="border-left-color:#2ecc71"><div class="label">Total Revenue</div><div class="value">৳${(panelUser.sellerProfile?.totalRevenue || 0).toLocaleString()}</div></div>
+        <div class="stat-card" style="border-left-color:#3498db"><div class="label">Total Sales</div><div class="value">${panelUser.sellerProfile?.totalSales || 0}</div></div>
+        <div class="stat-card" style="border-left-color:#f39c12"><div class="label">Shop Rating</div><div class="value">${panelUser.sellerProfile?.rating || 0}⭐</div></div>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom:12px;">Shop Profile</h3>
+        <form id="shopForm">
+            <div class="form-group"><label>Owner Name</label><input name="name" value="${panelUser.name}"></div>
+            <div class="form-group"><label>Phone</label><input name="phone" value="${panelUser.phone || ''}"></div>
+            <div class="form-group"><label>Bio</label><textarea name="bio" rows="3">${panelUser.bio || ''}</textarea></div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+    </div>
+    <script>
+    document.getElementById('shopForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const j = await apiCall('/api/profile', {method:'PUT', body: JSON.stringify(data)});
+        if(j.success){alert('✅ Updated');location.reload();} else alert('❌ '+j.message);
+    });
+    </script>
+`}) %>

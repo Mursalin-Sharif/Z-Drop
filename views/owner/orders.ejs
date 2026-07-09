@@ -1,0 +1,26 @@
+<%- include('../shared/_layout', {
+    title: 'All Orders', panelName: 'Owner Panel', panelColor: '#8e44ad',
+    sidebar: include('_sidebar', { active: 'orders' }),
+    body: `
+    <div class="locked-notice">🔒 <b>Read-only view.</b> Sellers manage their own shipping. Payment is automatic via SSLCommerz.</div>
+    <div class="card">
+        <div class="section-head"><h3>All Orders (${orders.length})</h3></div>
+        <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Sellers</th><th>Date</th></tr></thead>
+            <tbody>
+                ${orders.map(o => `
+                    <tr>
+                        <td><b>${o.orderNumber}</b></td>
+                        <td>${o.user?.name || 'Guest'}<br><small style="color:#9e9e9e">${o.shipping?.phone || ''}</small></td>
+                        <td>${o.items.length}</td>
+                        <td><b>৳${o.total.toLocaleString()}</b></td>
+                        <td><span class="badge ${o.paymentStatus}">${o.paymentStatus.toUpperCase()}</span></td>
+                        <td><span class="badge ${o.orderStatus}">${o.orderStatus.toUpperCase()}</span></td>
+                        <td><small>${(o.sellers || []).map(s => s.sellerProfile?.shopName || s.name).join(', ') || '-'}</small></td>
+                        <td style="font-size:11px">${new Date(o.createdAt).toLocaleString()}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="8" style="text-align:center;color:#9e9e9e">No orders</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+`}) %>

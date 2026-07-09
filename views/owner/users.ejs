@@ -1,0 +1,31 @@
+<%- include('../shared/_layout', {
+    title: 'All Users', panelName: 'Owner Panel', panelColor: '#8e44ad',
+    sidebar: include('_sidebar', { active: 'users' }),
+    body: `
+    <div class="card">
+        <div class="section-head"><h3>All Users (${users.length})</h3></div>
+        <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody>
+                ${users.map(u => `
+                    <tr>
+                        <td><b>${u.name}</b></td>
+                        <td>${u.email}</td>
+                        <td>${u.phone || '-'}</td>
+                        <td><span class="badge ${u.role}">${u.role.toUpperCase()}</span></td>
+                        <td><span class="badge ${u.isActive?'delivered':'cancelled'}">${u.isActive?'ACTIVE':'BANNED'}</span></td>
+                        <td style="font-size:11px">${new Date(u.createdAt).toLocaleDateString()}</td>
+                        <td>${u.role === 'owner' ? '<small style="color:#9e9e9e">Owner</small>' : `
+                            <button class="btn btn-outline btn-sm" onclick="toggleU('${u._id}')">${u.isActive?'Ban':'Unban'}</button>
+                            <button class="btn btn-danger btn-sm" onclick="delU('${u._id}')">Delete</button>
+                        `}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    </div>
+    <script>
+    async function toggleU(id){ const j=await apiCall('/api/users/'+id+'/toggle',{method:'PATCH'}); if(j.success)location.reload(); else alert(j.message); }
+    async function delU(id){ if(!confirm('Delete?'))return; const j=await apiCall('/api/users/'+id,{method:'DELETE'}); if(j.success)location.reload(); else alert(j.message); }
+    </script>
+`}) %>

@@ -1,0 +1,33 @@
+<%- include('../shared/_layout', {
+    title: 'Sellers', panelName: 'Admin Panel', panelColor: '#f57224',
+    sidebar: include('_sidebar', { active: 'sellers' }),
+    body: `
+    <div class="card">
+        <div class="section-head"><h3>Active Sellers (${sellers.length})</h3></div>
+        <table>
+            <thead><tr><th>Shop</th><th>Owner</th><th>Email</th><th>Sales</th><th>Rating</th><th>Action</th></tr></thead>
+            <tbody>
+                ${sellers.map(s => `
+                    <tr>
+                        <td><b>${s.sellerProfile?.shopName || '-'}</b></td>
+                        <td>${s.name}</td>
+                        <td>${s.email}</td>
+                        <td>${s.sellerProfile?.totalSales || 0}</td>
+                        <td>${s.sellerProfile?.rating || 0}⭐</td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="toggle('${s._id}')">${s.isActive?'Ban':'Unban'}</button>
+                            <button class="btn btn-danger btn-sm" onclick="revoke('${s._id}')">Revoke</button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" style="text-align:center;color:#9e9e9e">No sellers</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+    <script>
+    async function toggle(id){ const j=await apiCall('/api/users/'+id+'/toggle',{method:'PATCH'}); if(j.success)location.reload(); }
+    async function revoke(id){ if(!confirm('Revoke seller status?'))return;
+        const j=await apiCall('/api/seller/revoke/'+id,{method:'POST'});
+        if(j.success){alert(j.message);location.reload();} else alert(j.message);
+    }
+    </script>
+`}) %>

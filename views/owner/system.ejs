@@ -1,0 +1,34 @@
+<%- include('../shared/_layout', {
+    title: 'System Settings', panelName: 'Owner Panel', panelColor: '#8e44ad',
+    sidebar: include('_sidebar', { active: 'system' }),
+    body: `
+    <div class="locked-notice">🔒 <b>Payment Gateway = SSLCommerz.</b> Hardcoded and locked. To change credentials, edit .env and restart server.</div>
+    <div class="card">
+        <h3 style="margin-bottom:16px;">💳 Payment Gateway (Read-Only)</h3>
+        <div class="form-group"><label>Mode</label><input value="${sslConfig.mode}" disabled></div>
+        <div class="form-group"><label>Store ID</label><input value="${sslConfig.store_id || '(not set)'}" disabled></div>
+        <div class="form-group"><label>Status</label><input value="${sslConfig.configured ? '✅ Configured' : '❌ Not configured — check .env'}" disabled></div>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom:16px;">🌐 Panel URLs</h3>
+        <table>
+            <tr><td>🛍️ Shop</td><td><code>${process.env.BASE_URL_SHOP || 'http://localhost:3000'}</code></td></tr>
+            <tr><td>👑 Owner</td><td><code>${process.env.BASE_URL_OWNER || 'http://localhost:3001'}</code></td></tr>
+            <tr><td>🛡️ Admin</td><td><code>${process.env.BASE_URL_ADMIN || 'http://localhost:3002'}</code></td></tr>
+            <tr><td>🏪 Seller</td><td><code>${process.env.BASE_URL_SELLER || 'http://localhost:3003'}</code></td></tr>
+            <tr><td>🔌 API</td><td><code>${process.env.BASE_URL_API || 'http://localhost:3004'}/api</code></td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom:16px;">🔐 4-Role System</h3>
+        <table>
+            <thead><tr><th>Role</th><th>Powers</th></tr></thead>
+            <tbody>
+                <tr><td><span class="badge owner">OWNER</span></td><td>Full control · Manage admins · View everything</td></tr>
+                <tr><td><span class="badge admin">ADMIN</span></td><td>Approve sellers · Manage users · Categories only. NO products/orders control.</td></tr>
+                <tr><td><span class="badge seller">SELLER</span></td><td>Own products only · Own orders only · Isolated from other sellers</td></tr>
+                <tr><td><span class="badge user">USER</span></td><td>Browse · Order · Pay via SSL · Profile · Apply as seller</td></tr>
+            </tbody>
+        </table>
+    </div>
+`}) %>

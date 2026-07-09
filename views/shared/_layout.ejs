@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title><%= title %> - Z-Drop <%= panelName %></title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,'Segoe UI',sans-serif; }
+body { background:#f0f2f5; color:#212121; display:flex; min-height:100vh; }
+.sidebar { width:240px; background:linear-gradient(180deg,#1e1e1e 0%,#111 100%); color:#fff; padding:20px 0; position:fixed; height:100vh; overflow-y:auto; }
+.sidebar h2 { padding:0 24px 16px; font-size:18px; border-bottom:1px solid rgba(255,255,255,0.1); }
+.sidebar h2 span { background:<%= panelColor %>; padding:2px 8px; border-radius:4px; }
+.role-tag { display:inline-block; background:rgba(255,255,255,0.1); color:<%= panelColor %>; padding:3px 10px; border-radius:12px; font-size:10px; font-weight:700; letter-spacing:1px; margin-top:6px; }
+.sidebar nav { padding:16px 0; }
+.sidebar a { display:flex; align-items:center; gap:12px; padding:11px 24px; color:#bdbdbd; text-decoration:none; font-size:13px; transition:all 0.2s; border-left:3px solid transparent; }
+.sidebar a:hover, .sidebar a.active { background:rgba(255,255,255,0.05); color:#fff; border-left-color:<%= panelColor %>; }
+.sidebar .logout-link { color:#ff6b6b; margin-top:20px; }
+.section-label { padding:16px 24px 6px; font-size:10px; color:#666; text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+.main { margin-left:240px; flex:1; padding:24px 32px; width:calc(100% - 240px); }
+.topbar { display:flex; justify-content:space-between; align-items:center; background:#fff; padding:14px 20px; border-radius:10px; margin-bottom:20px; box-shadow:0 2px 6px rgba(0,0,0,0.04); }
+.topbar h1 { font-size:20px; }
+.admin-badge { display:flex; align-items:center; gap:10px; font-size:13px; color:#616161; }
+.admin-badge .avatar { width:36px; height:36px; border-radius:50%; background:<%= panelColor %>; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.card { background:#fff; border-radius:10px; padding:20px; box-shadow:0 2px 6px rgba(0,0,0,0.04); margin-bottom:18px; }
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+.stat-card { background:#fff; padding:18px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.04); border-left:4px solid <%= panelColor %>; }
+.stat-card .label { font-size:11px; color:#757575; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px; }
+.stat-card .value { font-size:26px; font-weight:700; }
+.stat-card .sub { font-size:11px; color:#9e9e9e; margin-top:3px; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; padding:11px; background:#fafafa; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#616161; border-bottom:2px solid #eee; }
+td { padding:11px; border-bottom:1px solid #f0f0f0; font-size:13px; }
+tr:hover { background:#fafafa; }
+.badge { padding:3px 9px; border-radius:12px; font-size:10px; font-weight:700; letter-spacing:0.3px; display:inline-block; }
+.badge.pending { background:#fff3cd; color:#856404; }
+.badge.confirmed { background:#d1ecf1; color:#0c5460; }
+.badge.processing { background:#cce5ff; color:#004085; }
+.badge.shipped, .badge.partially_shipped { background:#e2e3ff; color:#3d3d99; }
+.badge.delivered, .badge.paid, .badge.approved { background:#d4edda; color:#155724; }
+.badge.cancelled, .badge.failed, .badge.rejected { background:#f8d7da; color:#721c24; }
+.badge.owner { background:#e8d5ff; color:#6c3483; }
+.badge.admin { background:#ffe4d3; color:#d94e00; }
+.badge.seller { background:#d5f5e3; color:#1e8449; }
+.badge.user { background:#e9ecef; color:#495057; }
+.btn { display:inline-block; padding:7px 14px; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; }
+.btn-primary { background:<%= panelColor %>; color:#fff; }
+.btn-primary:hover { opacity:0.9; }
+.btn-danger { background:#e74c3c; color:#fff; }
+.btn-success { background:#2ecc71; color:#fff; }
+.btn-sm { padding:4px 10px; font-size:11px; }
+.btn-outline { background:transparent; border:1px solid <%= panelColor %>; color:<%= panelColor %>; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px; }
+.form-group { margin-bottom:12px; }
+label { display:block; font-size:12px; font-weight:500; color:#424242; margin-bottom:5px; }
+input, select, textarea { width:100%; padding:9px 12px; border:1px solid #e0e0e0; border-radius:6px; font-size:13px; outline:none; }
+input:focus, select:focus, textarea:focus { border-color:<%= panelColor %>; }
+.thumb { width:44px; height:44px; border-radius:6px; object-fit:cover; background:#f0f0f0; }
+.section-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.locked-notice { background:linear-gradient(90deg,#fff8e1,#fff3cd); border-left:4px solid #f39c12; padding:12px 16px; border-radius:6px; margin-bottom:16px; font-size:13px; color:#856404; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+    <h2><span>Z</span>-Drop <%= panelName %>
+        <div class="role-tag"><%= panelUser.role.toUpperCase() %></div>
+    </h2>
+    <nav>
+        <%- sidebar %>
+        <a href="/logout" class="logout-link"><span>🚪</span> Logout</a>
+    </nav>
+</aside>
+<main class="main">
+    <div class="topbar">
+        <h1><%= title %></h1>
+        <div class="admin-badge">
+            <div class="avatar"><%= panelUser.name.charAt(0).toUpperCase() %></div>
+            <div>
+                <div style="font-weight:600;"><%= panelUser.name %></div>
+                <div style="font-size:11px;color:#9e9e9e;"><%= panelUser.email %></div>
+            </div>
+        </div>
+    </div>
+    <%- body %>
+</main>
+<script>
+window.API = '<%= process.env.BASE_URL_API || "http://localhost:7000" %>';
+window.PANEL_TOKEN = '<%= typeof panelToken !== "undefined" ? panelToken : "" %>';
+
+async function apiCall(path, opts={}) {
+    const headers = {
+        'Authorization': 'Bearer ' + window.PANEL_TOKEN,
+        ...(opts.headers || {})
+    };
+    if (!(opts.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+    }
+    const res = await fetch(window.API + path, {
+        ...opts,
+        headers
+    });
+    return res.json();
+}
+
+// FormData upload helper (for images)
+async function apiUpload(path, formData, method='POST') {
+    const res = await fetch(window.API + path, {
+        method,
+        headers: { 'Authorization': 'Bearer ' + window.PANEL_TOKEN },
+        body: formData
+    });
+    return res.json();
+}
+</script>
+</body>
+</html>

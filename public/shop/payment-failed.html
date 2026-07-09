@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Payment Failed</title>
+<style>body{font-family:sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e74c3c,#c0392b);margin:0;padding:20px;}
+.box{background:#fff;padding:60px 40px;border-radius:14px;text-align:center;max-width:500px;box-shadow:0 20px 40px rgba(0,0,0,0.2);}
+.icon{font-size:80px;margin-bottom:20px;}
+h1{color:#e74c3c;margin-bottom:10px;}
+a{display:inline-block;margin-top:20px;padding:12px 30px;background:#f57224;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;}</style></head>
+<body>
+<div class="box">
+<div class="icon">❌</div>
+<h1>Payment Failed</h1>
+<p>Order: <b id="orderNum"></b></p>
+<p style="color:#757575;margin-top:10px;">Your payment could not be completed. Please try again.</p>
+<a href="/cart">Try Again</a>
+<a href="/" style="background:#e0e0e0;color:#424242;">← Home</a>
+</div>
+<script>document.getElementById('orderNum').textContent = new URLSearchParams(location.search).get('order') || '';</script>
+</body></html>

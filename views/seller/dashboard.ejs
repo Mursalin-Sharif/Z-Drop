@@ -1,0 +1,33 @@
+<%- include('../shared/_layout', {
+    title: 'Seller Dashboard', panelName: 'Seller Panel', panelColor: '#2ecc71',
+    sidebar: include('_sidebar', { active: 'dashboard' }),
+    body: `
+    <div class="card" style="background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;">
+        <h2 style="font-size:22px;margin-bottom:6px;">Welcome, ${panelUser.sellerProfile?.shopName || panelUser.name} 🎉</h2>
+        <p style="opacity:0.9;font-size:14px;">Your isolated seller command center. Only YOUR products & orders shown.</p>
+    </div>
+    <div class="stats-grid">
+        <div class="stat-card" style="border-left-color:#2ecc71"><div class="label">My Revenue</div><div class="value">৳${stats.totalRevenue.toLocaleString()}</div></div>
+        <div class="stat-card" style="border-left-color:#3498db"><div class="label">Items Sold</div><div class="value">${stats.itemsSold}</div></div>
+        <div class="stat-card" style="border-left-color:#f39c12"><div class="label">Pending Orders</div><div class="value">${stats.pendingOrders}</div><div class="sub"><a href="/orders">Ship →</a></div></div>
+        <div class="stat-card" style="border-left-color:#e74c3c"><div class="label">My Products</div><div class="value">${stats.totalProducts}</div><div class="sub">${stats.activeProducts} live</div></div>
+    </div>
+    <div class="card">
+        <div class="section-head"><h3>Recent Orders (Your Items Only)</h3><a href="/orders" class="btn btn-outline btn-sm">View All →</a></div>
+        <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Your Items</th><th>Earnings</th><th>Status</th></tr></thead>
+            <tbody>
+                ${stats.recentOrders.map(o => {
+                    const earn = o.myItems.reduce((s,i)=>s+i.price*i.quantity, 0);
+                    return `<tr>
+                        <td><b>${o.orderNumber}</b></td>
+                        <td>${o.user?.name || '-'}</td>
+                        <td>${o.myItems.map(i => i.title.slice(0,25) + ' × ' + i.quantity).join('<br>')}</td>
+                        <td><b>৳${earn.toLocaleString()}</b></td>
+                        <td><span class="badge ${o.orderStatus}">${o.orderStatus.toUpperCase()}</span></td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="5" style="text-align:center;color:#9e9e9e">No orders yet. Add products to start!</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+`}) %>

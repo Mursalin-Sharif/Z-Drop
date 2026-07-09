@@ -1,0 +1,59 @@
+<%- include('../shared/_layout', {
+    title: 'My Orders', panelName: 'Seller Panel', panelColor: '#2ecc71',
+    sidebar: include('_sidebar', { active: 'orders' }),
+    body: `
+    <div class="locked-notice">💰 Payment already collected via SSLCommerz. Ship items → mark delivered → revenue credited to you.</div>
+    <div class="card">
+        <div class="section-head"><h3>Orders with My Items (${orders.length})</h3></div>
+        ${orders.map(o => `
+            <div style="background:#fafafa;padding:16px;border-radius:10px;margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                    <div><b style="font-size:15px;">${o.orderNumber}</b><span class="badge ${o.paymentStatus}" style="margin-left:8px">${o.paymentStatus.toUpperCase()}</span></div>
+                    <div style="text-align:right;font-size:12px;">
+                        <b>${o.user?.name || '-'}</b> · ${o.shipping?.phone}<br>
+                        <span style="color:#9e9e9e">${new Date(o.createdAt).toLocaleString()}</span>
+                    </div>
+                </div>
+                <div style="background:#fff;padding:10px;border-radius:6px;font-size:12px;margin-bottom:8px;">
+                    📍 <b>Ship to:</b> ${o.shipping?.fullName} · ${o.shipping?.street}, ${o.shipping?.area}, ${o.shipping?.district}, ${o.shipping?.division}
+                </div>
+                <table>
+                    <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                        ${o.myItems.map(i => `
+                            <tr>
+                                <td>${i.image ? '<img src="'+i.image+'" class="thumb">' : ''} <b>${i.title.slice(0,35)}</b></td>
+                                <td>${i.quantity}</td>
+                                <td>৳${i.price}</td>
+                                <td><b>৳${i.price*i.quantity}</b></td>
+                                <td><span class="badge ${i.shippingStatus}">${i.shippingStatus.toUpperCase()}</span>${i.trackingNumber?'<br><small>#'+i.trackingNumber+'</small>':''}</td>
+                                <td>
+                                    <select onchange="ship('${o._id}','${i._id}',this.value)" style="padding:4px 6px;font-size:11px;border-radius:4px;">
+                                        <option value="">-- Update --</option>
+                                        <option value="confirmed">Confirmed</option>
+                                        <option value="processing">Processing</option>
+                                        <option value="shipped">Shipped</option>
+                                        <option value="delivered">Delivered</option>
+                                        <option value="cancelled">Cancel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        `).join('')}
+                        <tr style="background:#e8f8f0;"><td colspan="3" style="text-align:right"><b>My Earnings</b></td><td colspan="3"><b style="color:#2ecc71;font-size:15px">৳${o.mySubtotal.toLocaleString()}</b></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        `).join('') || '<p style="text-align:center;color:#9e9e9e;padding:40px;">No orders yet. Add products & start selling!</p>'}
+    </div>
+    <script>
+    async function ship(orderId, itemId, status) {
+        if(!status) return;
+        let trackingNumber = '';
+        if(status === 'shipped') trackingNumber = prompt('Tracking number (optional):') || '';
+        const j = await apiCall('/api/orders/'+orderId+'/items/'+itemId+'/shipping', {
+            method: 'PATCH', body: JSON.stringify({status, trackingNumber})
+        });
+        if(j.success){alert('✅ '+j.message);location.reload();} else alert('❌ '+j.message);
+    }
+    </script>
+`}) %>

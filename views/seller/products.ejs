@@ -1,0 +1,174 @@
+<%- include('../shared/_layout', {
+    title: 'My Products', panelName: 'Seller Panel', panelColor: '#2ecc71',
+    sidebar: include('_sidebar', { active: 'products' }),
+    body: `
+    <div class="card">
+        <div class="section-head">
+            <h3>My Products (${products.length})</h3>
+            <button class="btn btn-primary" onclick="openAddModal()">+ Add New Product</button>
+        </div>
+        <p style="color:#757575;font-size:13px;margin-bottom:14px;">🔒 Only YOU can edit/delete these. Other sellers' products are isolated from you.</p>
+
+        <table>
+            <thead><tr><th>Image</th><th>Title</th><th>Category</th><th>Price</th><th>Stock</th><th>Sold</th><th>Views</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="productTbody">
+                ${products.map(p => `
+                    <tr>
+                        <td>${p.mainImage ? '<img src="' + p.mainImage + '" class="thumb" onerror="this.style.display=&quot;none&quot;">' : '<div class="thumb"></div>'}</td>
+                        <td><b>${p.title.slice(0,40)}</b><br><small style="color:#9e9e9e">${p.brand || ''}</small></td>
+                        <td>${p.category?.name || '-'}</td>
+                        <td><b style="color:#2ecc71">৳${p.price}</b>${p.oldPrice ? `<br><s style="color:#9e9e9e;font-size:11px">৳${p.oldPrice}</s>` : ''}</td>
+                        <td>${p.stock}</td>
+                        <td>${p.sold || 0}</td>
+                        <td>${p.views || 0}</td>
+                        <td><span class="badge ${p.isActive?'delivered':'cancelled'}">${p.isActive?'LIVE':'HIDDEN'}</span></td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick='editP(${JSON.stringify(p).replace(/'/g, "&apos;")})'>✏️ Edit</button>
+                            <button class="btn btn-outline btn-sm" onclick="togP('${p._id}', ${!p.isActive})">${p.isActive?'👁️ Hide':'👁️ Show'}</button>
+                            <button class="btn btn-danger btn-sm" onclick="delP('${p._id}')">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="9" style="text-align:center;color:#9e9e9e;padding:40px;">No products yet. Click "+ Add New Product" to start selling!</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ADD/EDIT MODAL -->
+    <div id="productModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;overflow-y:auto;padding:20px;">
+        <div style="background:#fff;max-width:600px;margin:20px auto;border-radius:14px;padding:30px;position:relative;">
+            <button onclick="closeModal()" style="position:absolute;top:14px;right:14px;background:#f0f0f0;border:none;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;">×</button>
+            <h3 id="modalTitle" style="margin-bottom:20px;color:#2ecc71;">Add New Product</h3>
+            <form id="pForm">
+                <input type="hidden" id="productId" name="_id">
+                <div class="form-row">
+                    <div class="form-group"><label>Title *</label><input name="title" id="fld_title" required minlength="3" placeholder="e.g. Blue T-Shirt Regular Fit"></div>
+                    <div class="form-group"><label>Brand</label><input name="brand" id="fld_brand" placeholder="e.g. Nike"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Price ৳ *</label><input type="number" name="price" id="fld_price" min="1" required></div>
+                    <div class="form-group"><label>Old Price ৳ (for discount)</label><input type="number" name="oldPrice" id="fld_oldPrice" min="0"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Stock *</label><input type="number" name="stock" id="fld_stock" min="0" required></div>
+                    <div class="form-group"><label>Category *</label>
+                        <select name="category" id="fld_category" required>
+                            <option value="">-- Choose --</option>
+                            ${categories.map(c => `<option value="${c._id}">${c.icon} ${c.name}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Badge</label>
+                        <select name="badge" id="fld_badge">
+                            <option value="">None</option>
+                            <option>HOT</option><option>NEW</option><option>SALE</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>SKU</label><input name="sku" id="fld_sku"></div>
+                </div>
+                <div class="form-group"><label>Main Image URL *</label><input name="mainImage" id="fld_mainImage" placeholder="https://images.unsplash.com/..." required></div>
+                <div class="form-group"><label>Description</label><textarea name="description" id="fld_description" rows="3"></textarea></div>
+                <div class="form-group"><label>Warranty</label><input name="warranty" id="fld_warranty" placeholder="e.g. 1 year"></div>
+                <div class="form-group"><label><input type="checkbox" name="isFlashSale" id="fld_isFlashSale"> Include in Flash Sale</label></div>
+                <div id="pFormError" style="display:none;background:#f8d7da;color:#721c24;padding:10px;border-radius:6px;margin-bottom:10px;font-size:13px;"></div>
+                <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%;padding:12px;">💾 Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    let editMode = false;
+
+    function openAddModal() {
+        editMode = false;
+        document.getElementById('modalTitle').textContent = '➕ Add New Product';
+        document.getElementById('pForm').reset();
+        document.getElementById('productId').value = '';
+        document.getElementById('pFormError').style.display = 'none';
+        document.getElementById('productModal').style.display = 'block';
+    }
+
+    function editP(p) {
+        editMode = true;
+        document.getElementById('modalTitle').textContent = '✏️ Edit Product';
+        document.getElementById('productId').value = p._id;
+        document.getElementById('fld_title').value = p.title || '';
+        document.getElementById('fld_brand').value = p.brand || '';
+        document.getElementById('fld_price').value = p.price || '';
+        document.getElementById('fld_oldPrice').value = p.oldPrice || '';
+        document.getElementById('fld_stock').value = p.stock || 0;
+        document.getElementById('fld_category').value = p.category?._id || p.category || '';
+        document.getElementById('fld_badge').value = p.badge || '';
+        document.getElementById('fld_sku').value = p.sku || '';
+        document.getElementById('fld_mainImage').value = p.mainImage || '';
+        document.getElementById('fld_description').value = p.description || '';
+        document.getElementById('fld_warranty').value = p.warranty || '';
+        document.getElementById('fld_isFlashSale').checked = !!p.isFlashSale;
+        document.getElementById('pFormError').style.display = 'none';
+        document.getElementById('productModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('productModal').style.display = 'none';
+    }
+
+    document.getElementById('pForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = document.getElementById('pFormError');
+        err.style.display = 'none';
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        const fd = new FormData(e.target);
+        const data = Object.fromEntries(fd.entries());
+        const id = data._id;
+        delete data._id;
+        data.isFlashSale = fd.has('isFlashSale');
+        data.price = Number(data.price);
+        data.stock = Number(data.stock);
+        if (data.oldPrice) data.oldPrice = Number(data.oldPrice);
+        else delete data.oldPrice;
+
+        let j;
+        if (editMode && id) {
+            j = await apiCall('/api/products/' + id, { method: 'PUT', body: JSON.stringify(data) });
+        } else {
+            j = await apiCall('/api/products', { method: 'POST', body: JSON.stringify(data) });
+        }
+
+        if (j.success) {
+            alert('✅ ' + (j.message || 'Saved!'));
+            location.reload();
+        } else {
+            err.textContent = '❌ ' + j.message;
+            err.style.display = 'block';
+            btn.disabled = false;
+            btn.textContent = '💾 Save Product';
+        }
+    });
+
+    async function togP(id, val){
+        const j = await apiCall('/api/products/' + id, { method: 'PUT', body: JSON.stringify({isActive: val}) });
+        if (j.success) location.reload();
+        else alert('❌ ' + j.message);
+    }
+
+    async function delP(id){
+        if (!confirm('Delete this product permanently?')) return;
+        const j = await apiCall('/api/products/' + id, { method: 'DELETE' });
+        if (j.success) {
+            alert('✅ Deleted');
+            location.reload();
+        } else {
+            alert('❌ ' + j.message);
+        }
+    }
+
+    // Close modal on outside click
+    document.getElementById('productModal').addEventListener('click', e => {
+        if (e.target.id === 'productModal') closeModal();
+    });
+    </script>
+`}) %>

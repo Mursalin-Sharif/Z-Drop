@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Checkout - Z-Drop</title>
+<link rel="stylesheet" href="/css/style.css">
+<script>window.API_BASE = 'http://localhost:3004';</script>
+<style>
+.checkout-grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+.ssl-badge { background: linear-gradient(135deg,#28a745,#20c997); color: #fff; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: 600; }
+@media(max-width:900px){ .checkout-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header class="unique-header">
+    <div class="header-inner">
+        <a href="/" class="brand-logo"><span>Z</span>-Drop</a>
+        <div class="search-wrapper"><input type="text" placeholder="Search..."><button class="search-action">SEARCH</button></div>
+        <div class="header-icons">
+            <a href="/cart" class="header-icon-btn cart-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg><span class="cart-count">0</span></a>
+        </div>
+    </div>
+</header>
+
+<main class="page-container">
+    <h1 style="margin-bottom:20px;">💳 Checkout</h1>
+    <div id="checkoutBody">
+        <div class="page-card" style="text-align:center;padding:60px;color:#9e9e9e;">Loading...</div>
+    </div>
+</main>
+
+<script src="/js/app.js"></script>
+<script>
+async function loadCheckout() {
+    if (!getToken()) {
+        document.getElementById('checkoutBody').innerHTML = '<div class="page-card"><h2>Please login first</h2><a href="/" style="color:#f57224">← Back</a></div>';
+        return;
+    }
+    const [cartR, meR] = await Promise.all([api('/api/cart'), api('/api/auth/me')]);
+    if (!cartR.success || !cartR.cart.items.length) {
+        location.href = '/cart'; return;
+    }
+
+    const items = cartR.cart.items;
+    const subtotal = items.reduce((s, i) => s + i.product.price * i.quantity, 0);
+    const shipping = subtotal >= 1000 ? 0 : 60;
+    const total = subtotal + shipping;
+    const user = meR.user;
+    const addr = user.addresses?.find(a => a.isDefault) || user.addresses?.[0] || {};
+
+    document.getElementById('checkoutBody').innerHTML = `
+        <div class="ssl-badge">🔒 Secure Payment via SSLCommerz — bKash · Nagad · Card · Bank</div>
+        <div class="checkout-grid">
+            <div>
+                <div class="page-card">
+                    <h3 style="margin-bottom:14px;">📍 Shipping Address</h3>
+                    <form id="shipForm">
+                        <div class="input-group"><label>Full Name *</label><input name="fullName" value="${addr.fullName || user.name}" required></div>
+                        <div class="input-group"><label>Phone *</label><input name="phone" value="${addr.phone || user.phone || ''}" required></div>
+                        <div class="input-group"><label>Email</label><input type="email" name="email" value="${user.email}"></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="input-group"><label>Division *</label><input name="division" value="${addr.division || 'Dhaka'}" required></div>
+                            <div class="input-group"><label>District *</label><input name="district" value="${addr.district || 'Dhaka'}" required></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="input-group"><label>Area *</label><input name="area" value="${addr.area || ''}" required></div>
+                            <div class="input-group"><label>Postcode</label><input name="postcode" value="${addr.postcode || ''}"></div>
+                        </div>
+                        <div class="input-group"><label>Street Address *</label><textarea name="street" required rows="2" style="width:100%;padding:12px;border:1px solid #e0e0e0;border-radius:4px;">${addr.street || ''}</textarea></div>
+                    </form>
+                </div>
+            </div>
+            <div>
+                <div style="position:sticky;top:100px;">
+                    <div class="page-card">
+                        <h3 style="margin-bottom:14px;">Order Summary</h3>
+                        ${items.map(i => `
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5f5f5;font-size:13px;">
+                                <span>${i.product.title.slice(0,25)} × ${i.quantity}</span>
+                                <b>৳${(i.product.price * i.quantity).toLocaleString()}</b>
+                            </div>
+                        `).join('')}
+                        <div style="padding-top:12px;">
+                            <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Subtotal</span><span>৳${subtotal.toLocaleString()}</span></div>
+                            <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Shipping</span><span>${shipping===0?'FREE':'৳'+shipping}</span></div>
+                            <div style="display:flex;justify-content:space-between;padding:12px 0 0;border-top:2px solid #f57224;margin-top:8px;font-size:18px;font-weight:700;color:#f57224;"><span>Total</span><span>৳${total.toLocaleString()}</span></div>
+                        </div>
+                        <button onclick="placeOrder()" id="payBtn" style="width:100%;padding:16px;background:linear-gradient(135deg,#f57224,#f85606);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px;">🔒 Pay ৳${total.toLocaleString()} via SSLCommerz</button>
+                        <p style="font-size:11px;color:#9e9e9e;text-align:center;margin-top:10px;">Auto redirect to secure payment page</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    window.__items = items;
+    window.__total = total;
+}
+
+async function placeOrder() {
+    const btn = document.getElementById('payBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Processing...';
+
+    const form = document.getElementById('shipForm');
+    const shipping = Object.fromEntries(new FormData(form).entries());
+
+    if (!shipping.fullName || !shipping.phone || !shipping.street) {
+        alert('Please fill all required fields');
+        btn.disabled = false;
+        btn.textContent = '🔒 Pay ৳' + window.__total.toLocaleString() + ' via SSLCommerz';
+        return;
+    }
+
+    const items = window.__items.map(i => ({ product: i.product._id, quantity: i.quantity }));
+    const r = await api('/api/orders', { method: 'POST', body: JSON.stringify({ items, shipping }) });
+
+    if (r.success && r.paymentUrl) {
+        showToast('🚀 Redirecting to SSLCommerz...');
+        setTimeout(() => window.location.href = r.paymentUrl, 800);
+    } else {
+        alert('❌ ' + (r.message || 'Order failed'));
+        btn.disabled = false;
+        btn.textContent = '🔒 Pay ৳' + window.__total.toLocaleString() + ' via SSLCommerz';
+    }
+}
+
+loadCheckout();
+</script>
+</body>
+</html>

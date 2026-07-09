@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Profile - Z-Drop</title>
+<link rel="stylesheet" href="/css/style.css">
+<script>window.API_BASE = 'http://localhost:3004';</script>
+<style>
+.profile-grid { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+.profile-nav { background: #fff; border-radius: 10px; padding: 20px; height: fit-content; }
+.profile-nav a { display: block; padding: 10px 14px; border-radius: 6px; color: #616161; text-decoration: none; margin-bottom: 4px; font-size: 14px; }
+.profile-nav a.active { background: #f57224; color: #fff; }
+.profile-nav a:hover:not(.active) { background: #fafafa; color: #f57224; }
+.avatar-box { text-align: center; padding: 20px 0; border-bottom: 1px solid #f0f0f0; margin-bottom: 20px; }
+.avatar-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg,#f57224,#ff9a56); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; margin: 0 auto 12px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.address-card { background: #fafafa; padding: 14px; border-radius: 8px; margin-bottom: 10px; position: relative; }
+.default-badge { position: absolute; top: 10px; right: 10px; background: #f57224; color: #fff; font-size: 10px; padding: 3px 8px; border-radius: 10px; }
+@media(max-width:768px){ .profile-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header class="unique-header">
+    <div class="header-inner">
+        <a href="/" class="brand-logo"><span>Z</span>-Drop</a>
+        <div class="search-wrapper"><input type="text" placeholder="Search..."><button class="search-action">SEARCH</button></div>
+        <div class="header-icons">
+            <a href="/cart" class="header-icon-btn cart-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg><span class="cart-count">0</span></a>
+        </div>
+    </div>
+</header>
+
+<main class="page-container">
+    <div id="profileBody">
+        <div class="page-card" style="text-align:center;padding:60px;color:#9e9e9e;">Loading profile...</div>
+    </div>
+</main>
+
+<script src="/js/app.js"></script>
+<script>
+let currentUser = null;
+
+async function loadProfile() {
+    if (!getToken()) {
+        document.getElementById('profileBody').innerHTML = '<div class="page-card"><h2>Please login</h2><a href="/" style="color:#f57224">← Home</a></div>';
+        return;
+    }
+    const r = await api('/api/auth/me');
+    if (!r.success) {
+        clearAuth();
+        document.getElementById('profileBody').innerHTML = '<div class="page-card"><h2>Login required</h2><p style="margin:12px 0;color:#616161;">Your session has expired or is invalid. Please login again to continue.</p><a href="/" style="color:#f57224">← Home</a></div>';
+        return;
+    }
+    currentUser = r.user;
+    render();
+}
+
+function render() {
+    const u = currentUser;
+    document.getElementById('profileBody').innerHTML = `
+        <div class="profile-grid">
+            <div class="profile-nav">
+                <div class="avatar-box">
+                    <div class="avatar-circle">${u.name.charAt(0).toUpperCase()}</div>
+                    <div style="font-weight:600;">${u.name}</div>
+                    <div style="font-size:12px;color:#9e9e9e;">${u.email}</div>
+                    <div style="margin-top:8px;font-size:11px;padding:3px 10px;background:#fff5ec;color:#f57224;border-radius:10px;display:inline-block;font-weight:700;">${u.role.toUpperCase()}</div>
+                </div>
+                <a href="#profile" class="active" onclick="showTab('profile',this)">👤 Personal Info</a>
+                <a href="#addresses" onclick="showTab('addresses',this)">📍 Addresses</a>
+                <a href="#password" onclick="showTab('password',this)">🔐 Change Password</a>
+                <a href="/orders">📦 My Orders</a>
+                <a href="http://localhost:3003/apply" target="_blank">🏪 Become Seller</a>
+            </div>
+            <div>
+                <div id="tab-profile" class="page-card tab-content">
+                    <h3 style="margin-bottom:16px;">Personal Information</h3>
+                    <form id="profileForm">
+                        <div class="form-row-2">
+                            <div class="input-group"><label>Full Name *</label><input name="name" value="${u.name}" required></div>
+                            <div class="input-group"><label>Email (cannot change)</label><input value="${u.email}" disabled></div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="input-group"><label>Phone</label><input name="phone" value="${u.phone || ''}"></div>
+                            <div class="input-group"><label>Gender</label>
+                                <select name="gender">
+                                    <option value="" ${!u.gender?'selected':''}>Prefer not to say</option>
+                                    <option value="male" ${u.gender==='male'?'selected':''}>Male</option>
+                                    <option value="female" ${u.gender==='female'?'selected':''}>Female</option>
+                                    <option value="other" ${u.gender==='other'?'selected':''}>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group"><label>Date of Birth</label><input type="date" name="dateOfBirth" value="${u.dateOfBirth?new Date(u.dateOfBirth).toISOString().split('T')[0]:''}"></div>
+                        <div class="input-group"><label>Bio</label><textarea name="bio" rows="3" style="width:100%;padding:12px;border:1px solid #e0e0e0;border-radius:4px;">${u.bio||''}</textarea></div>
+                        <button type="submit" class="auth-submit-btn" style="width:auto;padding:12px 30px;">💾 Save Changes</button>
+                    </form>
+                </div>
+
+                <div id="tab-addresses" class="page-card tab-content" style="display:none;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+                        <h3>Saved Addresses</h3>
+                        <button class="auth-submit-btn" style="width:auto;padding:8px 20px;font-size:13px;" onclick="document.getElementById('addAddrForm').style.display='block'">+ Add</button>
+                    </div>
+                    <div id="addAddrForm" style="display:none;background:#fafafa;padding:16px;border-radius:8px;margin-bottom:14px;">
+                        <form id="addrForm">
+                            <div class="form-row-2">
+                                <div class="input-group"><label>Label</label><input name="label" placeholder="Home / Office" required></div>
+                                <div class="input-group"><label>Full Name</label><input name="fullName" required></div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="input-group"><label>Phone</label><input name="phone" required></div>
+                                <div class="input-group"><label>Postcode</label><input name="postcode"></div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="input-group"><label>Division</label><input name="division" required></div>
+                                <div class="input-group"><label>District</label><input name="district" required></div>
+                            </div>
+                            <div class="input-group"><label>Area</label><input name="area" required></div>
+                            <div class="input-group"><label>Street</label><input name="street" required></div>
+                            <div class="input-group"><label><input type="checkbox" name="isDefault"> Set as default</label></div>
+                            <button type="submit" class="auth-submit-btn" style="width:auto;padding:10px 20px;">Save</button>
+                            <button type="button" class="auth-submit-btn" style="width:auto;padding:10px 20px;background:#e0e0e0;color:#424242;" onclick="document.getElementById('addAddrForm').style.display='none'">Cancel</button>
+                        </form>
+                    </div>
+                    ${(u.addresses||[]).map(a => `
+                        <div class="address-card">
+                            ${a.isDefault ? '<span class="default-badge">DEFAULT</span>' : ''}
+                            <b>${a.label}</b> · ${a.fullName} · ${a.phone}<br>
+                            <span style="color:#616161;">${a.street}, ${a.area}, ${a.district}, ${a.division}</span>
+                            <div style="margin-top:8px;">
+                                <button onclick="delAddr('${a._id}')" style="background:#e74c3c;color:#fff;border:none;padding:4px 10px;border-radius:4px;font-size:11px;cursor:pointer;">Delete</button>
+                            </div>
+                        </div>
+                    `).join('') || '<p style="color:#9e9e9e;padding:20px;text-align:center;">No addresses saved. Add one above.</p>'}
+                </div>
+
+                <div id="tab-password" class="page-card tab-content" style="display:none;">
+                    <h3 style="margin-bottom:16px;">Change Password</h3>
+                    <form id="pwForm">
+                        <div class="input-group"><label>Current Password *</label><input type="password" name="currentPassword" required></div>
+                        <div class="input-group"><label>New Password * (min 6)</label><input type="password" name="newPassword" minlength="6" required></div>
+                        <button type="submit" class="auth-submit-btn" style="width:auto;padding:12px 30px;">🔐 Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('profileForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const r = await api('/api/profile', {method:'PUT', body: JSON.stringify(data)});
+        if (r.success) { showToast('✅ ' + r.message); currentUser = r.user; render(); }
+        else alert('❌ ' + r.message);
+    });
+
+    document.getElementById('addrForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const data = Object.fromEntries(fd.entries());
+        data.isDefault = fd.has('isDefault');
+        const r = await api('/api/profile/addresses', {method:'POST', body: JSON.stringify(data)});
+        if (r.success) { showToast('✅ Address added'); currentUser.addresses = r.addresses; render(); showTab('addresses'); }
+        else alert('❌ ' + r.message);
+    });
+
+    document.getElementById('pwForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const r = await api('/api/profile/password', {method:'POST', body: JSON.stringify(data)});
+        if (r.success) { showToast('✅ Password changed'); e.target.reset(); }
+        else alert('❌ ' + r.message);
+    });
+}
+
+function showTab(name, link) {
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.getElementById('tab-' + name).style.display = 'block';
+    if (link) {
+        document.querySelectorAll('.profile-nav a').forEach(a => a.classList.remove('active'));
+        link.classList.add('active');
+    }
+}
+
+async function delAddr(id) {
+    if (!confirm('Delete this address?')) return;
+    const r = await api('/api/profile/addresses/' + id, {method:'DELETE'});
+    if (r.success) { currentUser.addresses = r.addresses; render(); showTab('addresses'); }
+}
+
+loadProfile();
+</script>
+</body>
+</html>

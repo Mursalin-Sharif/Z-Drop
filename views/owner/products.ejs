@@ -1,0 +1,40 @@
+<%- include('../shared/_layout', {
+    title: 'All Products', panelName: 'Owner Panel', panelColor: '#8e44ad',
+    sidebar: include('_sidebar', { active: 'products' }),
+    body: `
+    <div class="card">
+        <div class="section-head"><h3>All Products (${products.length})</h3></div>
+        <p style="color:#757575;font-size:13px;margin-bottom:14px;">⚠️ You cannot ADD or EDIT products — only sellers can. You may hide/feature/delete for moderation.</p>
+        <table>
+            <thead><tr><th>Image</th><th>Title</th><th>Seller</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                ${products.map(p => `
+                    <tr>
+                        <td>${p.mainImage ? '<img src="' + p.mainImage + '" class="thumb">' : '<div class="thumb"></div>'}</td>
+                        <td><b>${p.title.slice(0,40)}</b>${p.isFeatured ? ' ⭐' : ''}</td>
+                        <td><small><b>${p.seller?.sellerProfile?.shopName || p.seller?.name || 'N/A'}</b></small></td>
+                        <td>${p.category?.name || '-'}</td>
+                        <td><b>৳${p.price}</b></td>
+                        <td>${p.stock}</td>
+                        <td><span class="badge ${p.isActive?'delivered':'cancelled'}">${p.isActive?'LIVE':'HIDDEN'}</span></td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="mod('${p._id}',{isActive:${!p.isActive}})">${p.isActive?'Hide':'Show'}</button>
+                            <button class="btn btn-outline btn-sm" onclick="mod('${p._id}',{isFeatured:${!p.isFeatured}})">${p.isFeatured?'Unfeature':'Feature'}</button>
+                            <button class="btn btn-danger btn-sm" onclick="delP('${p._id}')">Delete</button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="8" style="text-align:center;color:#9e9e9e">No products</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+    <script>
+    async function mod(id, data){
+        const j=await apiCall('/api/products/'+id+'/moderate',{method:'PATCH',body:JSON.stringify(data)});
+        if(j.success)location.reload();
+    }
+    async function delP(id){ if(!confirm('Delete permanently?'))return;
+        const j=await apiCall('/api/products/'+id,{method:'DELETE'});
+        if(j.success)location.reload(); else alert(j.message);
+    }
+    </script>
+`}) %>

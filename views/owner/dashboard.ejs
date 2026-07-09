@@ -1,0 +1,35 @@
+<%- include('../shared/_layout', {
+    title: 'Owner Dashboard', panelName: 'Owner Panel', panelColor: '#8e44ad',
+    sidebar: include('_sidebar', { active: 'dashboard' }),
+    body: `
+    <div class="locked-notice">🔒 <b>Payment Gateway:</b> SSLCommerz (LOCKED). Configure only via .env file. No UI to change.</div>
+    <div class="stats-grid">
+        <div class="stat-card"><div class="label">Total Revenue</div><div class="value">৳${stats.totalRevenue.toLocaleString()}</div><div class="sub">Paid orders</div></div>
+        <div class="stat-card" style="border-left-color:#2ecc71"><div class="label">Orders</div><div class="value">${stats.totalOrders}</div><div class="sub">${stats.pendingOrders} pending</div></div>
+        <div class="stat-card" style="border-left-color:#4a90e2"><div class="label">Sellers</div><div class="value">${stats.totalSellers}</div><div class="sub">${stats.pendingSellerApplications} pending apps</div></div>
+        <div class="stat-card" style="border-left-color:#e74c3c"><div class="label">Customers</div><div class="value">${stats.totalUsers}</div></div>
+    </div>
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card" style="border-left-color:#f57224"><div class="label">Admins</div><div class="value">${stats.totalAdmins}</div></div>
+        <div class="stat-card" style="border-left-color:#8e44ad"><div class="label">Products</div><div class="value">${stats.totalProducts}</div></div>
+        <div class="stat-card" style="border-left-color:#f39c12"><div class="label">Pending Applications</div><div class="value">${stats.pendingSellerApplications}</div><div class="sub"><a href="/applications">Review →</a></div></div>
+    </div>
+    <div class="card">
+        <div class="section-head"><h3>Recent Orders</h3><a href="/orders" class="btn btn-outline btn-sm">View All →</a></div>
+        <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+                ${stats.recentOrders.map(o => `
+                    <tr>
+                        <td><b>${o.orderNumber}</b></td>
+                        <td>${o.user?.name || 'Guest'}</td>
+                        <td><b>৳${o.total.toLocaleString()}</b></td>
+                        <td><span class="badge ${o.paymentStatus}">${o.paymentStatus.toUpperCase()}</span></td>
+                        <td><span class="badge ${o.orderStatus}">${o.orderStatus.toUpperCase()}</span></td>
+                        <td style="font-size:11px">${new Date(o.createdAt).toLocaleString()}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" style="text-align:center;color:#9e9e9e">No orders</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+`}) %>

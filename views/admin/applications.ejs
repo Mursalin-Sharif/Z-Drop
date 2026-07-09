@@ -1,0 +1,61 @@
+<%- include('../shared/_layout', {
+    title: 'Seller Applications', panelName: 'Admin Panel', panelColor: '#f57224',
+    sidebar: include('_sidebar', { active: 'applications' }),
+    body: `
+    <div class="card">
+        <div class="section-head"><h3>Seller Applications (${apps.length})</h3></div>
+        <p style="color:#757575;font-size:13px;margin-bottom:14px;">Review each application carefully. Approve = user becomes a seller with their own shop panel.</p>
+        <table>
+            <thead><tr><th>Shop</th><th>Applicant</th><th>Business</th><th>NID</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                ${apps.map(a => `
+                    <tr>
+                        <td><b>${a.shopName}</b><br><small style="color:#9e9e9e">${a.description.slice(0,50)}...</small></td>
+                        <td>${a.user?.name || '-'}<br><small style="color:#9e9e9e">${a.user?.email || ''}<br>${a.ownerPhone}</small></td>
+                        <td>${a.businessType}</td>
+                        <td style="font-family:monospace;font-size:11px">${a.ownerNID}</td>
+                        <td><span class="badge ${a.status === 'pending' ? 'pending' : a.status === 'approved' ? 'approved' : 'rejected'}">${a.status.toUpperCase()}</span>
+                            ${a.rejectionReason ? '<br><small style="color:#e74c3c">'+a.rejectionReason+'</small>' : ''}
+                        </td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="viewApp('${a._id}')">👁️ View</button>
+                            ${a.status === 'pending' ? `
+                                <button class="btn btn-success btn-sm" onclick="approveApp('${a._id}')">✓ Approve</button>
+                                <button class="btn btn-danger btn-sm" onclick="rejectApp('${a._id}')">✗ Reject</button>
+                            ` : ''}
+                            <button class="btn btn-danger btn-sm" onclick="delApp('${a._id}')">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" style="text-align:center;color:#9e9e9e">No applications</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+    <script>
+    async function approveApp(id){
+        if(!confirm('Approve this seller? User will become a seller.'))return;
+        const j = await apiCall('/api/seller/applications/'+id+'/approve', { method:'POST', body:'{}' });
+        if(j.success){ alert('✅ '+j.message); location.reload(); }
+        else alert('❌ '+j.message);
+    }
+    async function rejectApp(id){
+        const reason = prompt('Rejection reason:');
+        if(!reason) return;
+        const j = await apiCall('/api/seller/applications/'+id+'/reject', { method:'POST', body: JSON.stringify({reason}) });
+        if(j.success){ alert('❌ Rejected'); location.reload(); }
+        else alert('Error: '+j.message);
+    }
+    async function delApp(id){
+        if(!confirm('Delete this application permanently?'))return;
+        const j = await apiCall('/api/seller/applications/'+id, { method:'DELETE' });
+        if(j.success){ alert('🗑️ Deleted'); location.reload(); }
+        else alert('Error: '+j.message);
+    }
+    async function viewApp(id){
+        const j = await apiCall('/api/seller/applications/'+id);
+        if(j.success){
+            const a = j.application;
+            alert('SHOP: '+a.shopName+'\\nType: '+a.businessType+'\\n\\nOwner: '+a.ownerName+'\\nPhone: '+a.ownerPhone+'\\nNID: '+a.ownerNID+'\\n\\nDescription:\\n'+a.description+'\\n\\nAddress:\\n'+(a.address?.street||'')+', '+(a.address?.area||'')+', '+(a.address?.district||'')+'\\n\\nBank Info:\\n'+(a.bankInfo?.bankName||'N/A')+' - '+(a.bankInfo?.branch||'')+'\\nA/C: '+(a.bankInfo?.accountNumber||''));
+        } else alert('Error: '+j.message);
+    }
+    </script>
+`}) %>

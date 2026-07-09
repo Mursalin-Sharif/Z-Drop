@@ -1,0 +1,45 @@
+<%- include('../shared/_layout', {
+    title: 'Categories', panelName: 'Admin Panel', panelColor: '#f57224',
+    sidebar: include('_sidebar', { active: 'categories' }),
+    body: `
+    <div class="card">
+        <div class="section-head">
+            <h3>Categories (${categories.length})</h3>
+            <button class="btn btn-primary" onclick="document.getElementById('addCat').style.display='block'">+ Add</button>
+        </div>
+        <div id="addCat" style="display:none;background:#fafafa;padding:20px;border-radius:8px;margin-bottom:16px;">
+            <form id="catForm">
+                <div class="form-row">
+                    <div class="form-group"><label>Name *</label><input name="name" required></div>
+                    <div class="form-group"><label>Icon (emoji)</label><input name="icon" placeholder="📱"></div>
+                </div>
+                <div class="form-group"><label>Order</label><input type="number" name="order" value="0"></div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+        <table>
+            <thead><tr><th>Icon</th><th>Name</th><th>Slug</th><th>Order</th><th>ID</th><th>Action</th></tr></thead>
+            <tbody>
+                ${categories.map(c => `
+                    <tr>
+                        <td style="font-size:26px">${c.icon}</td>
+                        <td><b>${c.name}</b></td>
+                        <td><code style="background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:11px">${c.slug}</code></td>
+                        <td>${c.order}</td>
+                        <td><code style="font-size:10px;color:#9e9e9e">${c._id}</code></td>
+                        <td><button class="btn btn-danger btn-sm" onclick="delC('${c._id}')">Delete</button></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" style="text-align:center;color:#9e9e9e">No categories</td></tr>'}
+            </tbody>
+        </table>
+    </div>
+    <script>
+    document.getElementById('catForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const j = await apiCall('/api/categories', { method: 'POST', body: JSON.stringify(data) });
+        if(j.success)location.reload(); else alert(j.message);
+    });
+    async function delC(id){ if(!confirm('Delete?'))return; const j=await apiCall('/api/categories/'+id,{method:'DELETE'}); if(j.success)location.reload(); }
+    </script>
+`}) %>
